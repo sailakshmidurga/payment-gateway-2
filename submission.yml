@@ -1,0 +1,15 @@
+setup:
+  - docker-compose build
+
+start:
+  - docker-compose up -d
+
+test:
+  - echo "Running API health check"
+  - curl http://localhost:8000
+
+verify:
+  - curl http://localhost:8000/api/v1/jobs/status
+
+shutdown:
+  - docker-compose down

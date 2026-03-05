@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h1>Merchant Website</h1>
+
+<button onclick="pay()">Pay ₹1000</button>
+
+<script src="./checkout.js"></script>
+
+<script>
+function pay(){
+   const gateway = new PaymentGateway({});
+   gateway.open();
+}
+</script>
+
+</body>
+</html>

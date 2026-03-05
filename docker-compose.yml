@@ -1,0 +1,68 @@
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: gateway_postgres
+    environment:
+      POSTGRES_USER: gateway_user
+      POSTGRES_PASSWORD: gateway_pass
+      POSTGRES_DB: payment_gateway
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis_gateway
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gateway_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+    env_file:
+      - ./backend/.env
+
+  payment-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    command: node src/workers/paymentWorker.js
+    depends_on:
+      - redis
+      - postgres
+    env_file:
+      - ./backend/.env
+
+  webhook-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    command: node src/workers/webhookWorker.js
+    depends_on:
+      - redis
+      - postgres
+    env_file:
+      - ./backend/.env
+
+  refund-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    command: node src/workers/refundWorker.js
+    depends_on:
+      - redis
+      - postgres
+    env_file:
+      - ./backend/.env
+
+volumes:
+  postgres_data:

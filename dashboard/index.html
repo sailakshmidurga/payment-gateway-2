@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h1>Dashboard</h1>
+
+<button onclick="load()">Load Queue Status</button>
+
+<pre id="data"></pre>
+
+<script>
+async function load(){
+
+ const res =
+   await fetch("http://localhost:8000/api/v1/jobs/status");
+
+ const data = await res.json();
+
+ document.getElementById("data")
+   .textContent =
+     JSON.stringify(data,null,2);
+}
+
+load();
+</script>
+
+</body>
+</html>
